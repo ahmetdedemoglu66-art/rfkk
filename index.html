@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rıfkı Pro - Komik Zeka</title>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .msg { max-width: 85%; padding: 14px; border-radius: 18px; line-height: 1.5; font-size: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .rifki-msg { background: linear-gradient(135deg, #1e40af, #3b82f6); color: white; align-self: flex-start; border-bottom-left-radius: 2px; font-weight: bold; }
+        .user-msg { background: #334155; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        #input-area { padding: 20px; background: #1e293b; display: flex; align-items: center; gap: 12px; }
+        input { flex: 1; padding: 14px; border-radius: 30px; border: 1px solid #334155; background: #0f172a; color: white; outline: none; }
+        button { background: #3b82f6; border: none; color: white; border-radius: 50%; width: 50px; height: 50px; cursor: pointer; font-size: 20px; transition: 0.3s; }
+        button:hover { transform: scale(1.1); }
+        .mic-active { animation: pulse 1.5s infinite; background: #ef4444; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+    </style>
+</head>
+<body>
+
+<div id="chat">
+    <div class="msg rifki-msg">Rıfkı: Selam Ahmet! Espriler yüklendi, istersen bir tane patlatayım? sjsjsj</div>
+</div>
+
+<div id="input-area">
+    <button id="micBtn" onclick="sesiDinle()">🎤</button>
+    <input type="text" id="msg" placeholder="Sorunu yaz veya 'espri yap' de..." onkeypress="if(event.keyCode==13) gonder()">
+    <button onclick="gonder()">🚀</button>
+</div>
+
+<script>
+    function konus(metin) {
+        window.speechSynthesis.cancel(); 
+        let ses = new SpeechSynthesisUtterance(metin);
+        ses.lang = 'tr-TR'; ses.rate = 1.1; ses.pitch = 0.8;
+        window.speechSynthesis.speak(ses);
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+    if (recognition) {
+        recognition.lang = 'tr-TR';
+        recognition.onresult = (e) => {
+            document.getElementById("msg").value = e.results[0][0].transcript;
+            document.getElementById("micBtn").classList.remove("mic-active");
+            gonder();
+        };
+    }
+
+    function sesiDinle() {
+        if (!recognition) return alert("Hata!");
+        document.getElementById("micBtn").classList.add("mic-active");
+        recognition.start();
+    }
+
+    function gonder() {
+        let input = document.getElementById("msg");
+        let chat = document.getElementById("chat");
+        let yazi = input.value.trim();
+        if(!yazi) return;
+
+        chat.innerHTML += `<div class="msg user-msg">${yazi}</div>`;
+        let lower = yazi.toLowerCase();
+        let cevap = "Bunu henüz öğrenemedim Ahmet, Gemini'ye mi sorsak? sjsj";
+
+        // --- ESPRİ MOTORU ---
+        if(lower.includes("espri") || lower.includes("şaka") || lower.includes("güldür")) {
+            let espriler = [
+                "Hangi taştan su içilmez? Tabii ki kafa taşından! Hahahaha sjsjsjsj.",
+                "Adamın biri varmış, dönmüş... Çünkü dünya yuvarlakmış! sjsjsj.",
+                "Geçen gün bir taksi çevirdim, hala dönüyor. sjsjsj.",
+                "Yılanlardan korkma, yılmayanlardan kork Ahmet bey!"
+            ];
+            cevap = espriler[Math.floor(Math.random() * espriler.length)];
+        }
+        // --- MATEMATİK ---
+        else if(lower.includes("+") || lower.includes("topla") || lower.includes("artı")) {
+            let sayilar = lower.match(/\d+/g);
+            if(sayilar && sayilar.length >= 2) cevap = `Sonuç: ${parseInt(sayilar[0]) + parseInt(sayilar[1])}. Ben bir dâhiyim!`;
+        }
+        // --- SOHBET ---
+        else if(lower.includes("saat kaç")) cevap = `Saat şu an tam olarak ${new Date().toLocaleTimeString('tr-TR')}.`;
+        else if(lower.includes("selam")) cevap = "Selam Ahmet! Espri mi yapayım yoksa matematik mi kasalım?";
+        else if(lower.includes("oruç")) cevap = "Allah kabul etsin kral, az kaldı iftara!";
+        else if(lower.includes("kimsin")) cevap = "Ben Rıfkı, dünyanın en soğuk esprilerini yapan asistanıyım!";
+
+        setTimeout(() => {
+            chat.innerHTML += `<div class="msg rifki-msg">Rıfkı: ${cevap}</div>`;
+            chat.scrollTop = chat.scrollHeight;
+            konus(cevap);
+        }, 600);
+        input.value = "";
+    }
+</script>
+</body>
+</html>
